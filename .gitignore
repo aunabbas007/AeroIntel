@@ -9,3 +9,4 @@ __pycache__/
 *.tar
 *.zip
 *.db
+.rederive/
