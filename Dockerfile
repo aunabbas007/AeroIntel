@@ -16,9 +16,9 @@ RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin aerointel
 COPY --chown=aerointel:aerointel . .
 
 USER aerointel
-EXPOSE 8000
+EXPOSE 10000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=300s --retries=3 \
-  CMD python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).read()" || exit 1
+  CMD python -c "import os, urllib.request; port=os.getenv('PORT', '10000'); urllib.request.urlopen(f'http://127.0.0.1:{port}/health', timeout=3).read()" || exit 1
 
-CMD ["sh", "-c", "if [ \"${RUN_MIGRATIONS:-true}\" = \"true\" ]; then alembic upgrade head || exit $?; fi; exec uvicorn api:app --host 0.0.0.0 --port 8000"]
+CMD ["sh", "-c", "if [ \"\${RUN_MIGRATIONS:-true}\" = \"true\" ]; then alembic upgrade head || exit $?; fi; exec uvicorn api:app --host 0.0.0.0 --port \${PORT:-10000}"]
