@@ -4,7 +4,6 @@ uvicorn[standard]
 
 # Google ADK and MCP
 google-adk==2.12.0
-mcp==2.3.0
 google-genai
 
 # LangChain components used by the runtime
@@ -15,7 +14,6 @@ langchain-text-splitters
 
 # Embeddings and vector database
 pinecone
-rank-bm25>=0.2.2,<1
 
 # PostgreSQL and database migrations
 sqlalchemy
@@ -33,4 +31,3 @@ httpx
 pytest
 
 litellm>=1.84
-redis
