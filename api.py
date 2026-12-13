@@ -1,3 +1,4 @@
+import asyncio
 import logging
 import os
 import sys
@@ -98,6 +99,9 @@ class CurrentUserResponse(BaseModel):
 # ============================================================
 
 session_service = InMemorySessionService()
+
+# Keep only one expensive agent/RAG execution active on the 512 MiB instance.
+agent_execution_semaphore = asyncio.Semaphore(1)
 
 
 # ============================================================
@@ -669,20 +673,21 @@ async def ask_question(
             request_id,
         )
 
-        async for event in runner.run_async(
-            user_id=user_id,
-            session_id=session_id,
-            new_message=message,
-        ):
-            event_count += 1
+        async with agent_execution_semaphore:
+            async for event in runner.run_async(
+                user_id=user_id,
+                session_id=session_id,
+                new_message=message,
+            ):
+                event_count += 1
 
-            if event.is_final_response() and event.content:
-                for part in event.content.parts or []:
-                    if (
-                        part.text
-                        and not getattr(part,"thought",False)
-                    ):
-                        answer_parts.append(part.text)
+                if event.is_final_response() and event.content:
+                    for part in event.content.parts or []:
+                        if (
+                            part.text
+                            and not getattr(part, "thought", False)
+                        ):
+                            answer_parts.append(part.text)
 
         runner_duration = time.perf_counter() - runner_started
 
