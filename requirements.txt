@@ -7,7 +7,6 @@ google-adk==2.12.0
 google-genai
 
 # LangChain components used by the runtime
-fastembed>=0.7,<1
 langchain-core
 langchain-pinecone
 langchain-text-splitters
