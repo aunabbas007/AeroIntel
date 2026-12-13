@@ -16,10 +16,10 @@ def _format_documents(documents):
         source = metadata.get("source") or metadata.get("display_name")
         if source:
             source = str(source).replace("\\", "/").rsplit("/", 1)[-1]
-            formatted.append(f"[Source: {source}]\\n{document.page_content}")
+            formatted.append(f"[Source: {source}]\n{document.page_content}")
         else:
             formatted.append(document.page_content)
-    return "\\n\\n".join(formatted)
+    return "\n\n".join(formatted)
 
 
 def search_aircraft(aircraft: str) -> str:
