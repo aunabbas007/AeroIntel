@@ -56,7 +56,6 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 # These describe local application state, not external API quota.
 aviation_tools = None
 runner = None
-mcp_tool_names = []
 startup_complete = False
 
 
