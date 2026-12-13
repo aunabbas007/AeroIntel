@@ -8,6 +8,8 @@ from langchain_pinecone import PineconeVectorStore
 
 from source.embeddings import embeddings
 
+DEFAULT_NAMESPACE = os.getenv('PINECONE_NAMESPACE', 'llama384')
+
 
 load_dotenv()
 
@@ -76,6 +78,7 @@ def create_vector_store(index_name: str | None = None):
     return PineconeVectorStore(
         index_name=index_name,
         embedding=embeddings,
+        namespace=DEFAULT_NAMESPACE,
     )
 
 
