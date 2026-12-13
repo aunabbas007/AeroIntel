@@ -8,10 +8,9 @@ from langchain_pinecone import PineconeVectorStore
 
 from source.embeddings import embeddings
 
-DEFAULT_NAMESPACE = os.getenv('PINECONE_NAMESPACE', 'llama384')
-
-
 load_dotenv()
+
+DEFAULT_NAMESPACE = os.getenv('PINECONE_NAMESPACE', 'llama384')
 
 
 DEFAULT_INDEX_NAME = os.getenv("PINECONE_INDEX_NAME", "aerointel-v2")
