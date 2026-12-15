@@ -31,7 +31,12 @@ from source.auth import (
 )
 from source.database import SessionLocal, get_db
 from source.models import Conversation, User
-from source.vector_store import create_vector_store
+from source.vector_store import (
+    DEFAULT_INDEX_NAME,
+    DEFAULT_NAMESPACE,
+    create_vector_store,
+    namespace_vector_count,
+)
 from source.aviation_tools import configure_vector_store, search_aircraft, search_airline, search_aviation_knowledge
 
 
@@ -111,11 +116,25 @@ async def lifespan(app: FastAPI):
         logger.info("vector_store_startup_started")
         vector_store = create_vector_store()
         configure_vector_store(vector_store)
+        vector_count = namespace_vector_count()
+        logger.info(
+            "retrieval_namespace_stats index=%s namespace=%s vector_count=%s",
+            DEFAULT_INDEX_NAME, DEFAULT_NAMESPACE, vector_count,
+        )
+        if vector_count == 0:
+            logger.error(
+                "retrieval_namespace_empty index=%s namespace=%s; run "
+                "migrate_pinecone_embeddings.py so searches return results",
+                DEFAULT_INDEX_NAME, DEFAULT_NAMESPACE,
+            )
         agent = LlmAgent(
             name="aerointel_agent",
             model=LiteLlm(
                 model=os.getenv("GROQ_MODEL", "groq/openai/gpt-oss-120b"),
                 include_reasoning=False,
+                # Groq answers 429 when the per-minute budget is spent; wait and
+                # retry instead of failing the whole question.
+                num_retries=int(os.getenv("GROQ_NUM_RETRIES", "4")),
             ),
             description="An aviation intelligence assistant.",
             instruction="""You are AeroIntel, an aviation intelligence assistant.

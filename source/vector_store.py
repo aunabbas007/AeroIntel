@@ -81,6 +81,19 @@ def create_vector_store(index_name: str | None = None):
     )
 
 
+def namespace_vector_count(index_name: str | None = None) -> int | None:
+    """Return the vector count of the configured namespace, or None if unknown."""
+    try:
+        stats = _pinecone_client().Index(
+            index_name or DEFAULT_INDEX_NAME
+        ).describe_index_stats()
+        namespaces = stats.namespaces or {}
+        entry = namespaces.get(DEFAULT_NAMESPACE)
+        return int(entry.vector_count) if entry else 0
+    except Exception:
+        return None
+
+
 def create_retriever(
     vector_store,
     k=3,
