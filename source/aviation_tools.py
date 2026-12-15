@@ -1,5 +1,8 @@
 """In-process aviation retrieval tools for the Google ADK agent."""
+import logging
 import re
+
+logger = logging.getLogger("aerointel.retrieval")
 
 _vector_store = None
 
@@ -37,6 +40,7 @@ def search_aviation_knowledge(query: str) -> str:
     if _vector_store is None:
         raise RuntimeError("Aviation retrieval is not initialized.")
     documents = _vector_store.similarity_search(query, k=3)
+    logger.info("retrieval_tool tool=general query=%r docs=%d", query, len(documents))
     return _format_documents(documents) or "No relevant aviation information found."
 
 
@@ -64,6 +68,7 @@ def _search_entity(name: str, entity_type: str) -> str:
         docs = _vector_store.similarity_search(
             name, k=1, filter={"type": entity_type, "entity_id": entity_id}
         )
+        logger.info("retrieval_tool tool=%s name=%r entity_id=%s docs=%d", entity_type, name, entity_id, len(docs))
         if docs:
             return _format_documents(docs)
     docs = _vector_store.similarity_search(
@@ -71,6 +76,7 @@ def _search_entity(name: str, entity_type: str) -> str:
         k=3,
         filter={"type": entity_type},
     )
+    logger.info("retrieval_tool tool=%s name=%r fallback=true docs=%d", entity_type, name, len(docs))
     if not docs:
         return f"No {entity_type} information found for {name}."
     return _format_documents(docs)
