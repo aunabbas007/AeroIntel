@@ -37,6 +37,7 @@ from source.vector_store import (
     create_vector_store,
     namespace_vector_count,
 )
+from source.seeding import seed_namespace
 from source.aviation_tools import configure_vector_store, search_aircraft, search_airline, search_aviation_knowledge
 
 
@@ -110,6 +111,7 @@ agent_execution_semaphore = asyncio.Semaphore(1)
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global runner, startup_complete
+    seed_task = None
     startup_started = time.perf_counter()
     startup_complete = False
     try:
@@ -127,6 +129,16 @@ async def lifespan(app: FastAPI):
                 "migrate_pinecone_embeddings.py so searches return results",
                 DEFAULT_INDEX_NAME, DEFAULT_NAMESPACE,
             )
+            if os.getenv("AEROINTEL_AUTO_SEED", "true").lower() == "true":
+                # Index the bundled data in the background so the app can
+                # start answering without a manual migration step.
+                async def _seed():
+                    try:
+                        await asyncio.to_thread(seed_namespace, vector_store)
+                    except Exception:
+                        logger.exception("seeding_failed")
+
+                seed_task = asyncio.create_task(_seed())
         agent = LlmAgent(
             name="aerointel_agent",
             model=LiteLlm(
